@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { createChain, createStep, runChain, updateChain, updateStep, type FormState } from "@/app/(tool)/actions";
+import { createChain, createStep, rerunRun, runChain, updateChain, updateStep, type FormState } from "@/app/(tool)/actions";
 import type { Model, Step } from "@/lib/chains";
 
 function Submit({ children, pending: pendingText, primary = true }: { children: string; pending: string; primary?: boolean }) {
@@ -158,6 +158,30 @@ function RunButton({ disabled }: { disabled: boolean }) {
       </button>
       {pending && <span className="text-sm text-muted">Each step waits for the one before it. This can take a minute.</span>}
       {disabled && !pending && <span className="text-sm text-muted">Add a step first.</span>}
+    </>
+  );
+}
+
+/** Run again: the chain's current steps on this run's exact input, then compare the two. */
+export function RerunForm({ runId }: { runId: number }) {
+  const [state, action] = useActionState(rerunRun, undefined);
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-3">
+      <input type="hidden" name="run_id" value={runId} />
+      <RerunButton />
+      <Status state={state} />
+    </form>
+  );
+}
+
+function RerunButton() {
+  const { pending } = useFormStatus();
+  return (
+    <>
+      <button disabled={pending} className="btn btn-primary">
+        {pending ? "Running again…" : "↻ Run again with the same input"}
+      </button>
+      {pending && <span className="text-sm text-muted">Same input, the chain&apos;s current steps. You&apos;ll see both runs side by side.</span>}
     </>
   );
 }

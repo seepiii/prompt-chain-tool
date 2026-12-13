@@ -81,6 +81,16 @@ body {
     outline-offset: 1px;
   }
 
+  /* Marks what changed between two runs on the compare page. */
+  .badge {
+    border-radius: 9999px;
+    padding: 0.1rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--accent-bg);
+    color: var(--accent-fg);
+  }
+
   .label {
     font-family: var(--font-mono);
     font-size: 0.75rem;

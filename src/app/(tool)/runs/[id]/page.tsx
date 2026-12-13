@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/supabase-server";
 import { when } from "@/components/RunCard";
+import { RerunForm } from "@/components/Forms";
 
 type RunStep = {
   id: number;
@@ -44,6 +45,14 @@ export default async function RunPage({ params }: PageProps<"/runs/[id]">) {
     .eq("run_id", runId)
     .order("step_order")
     .returns<RunStep[]>();
+  const { data: others } = await supabase
+    .from("prompt_chain_runs")
+    .select("id, created_at, input_text, input_image_url")
+    .eq("chain_id", run.chain_id)
+    .neq("id", run.id)
+    .order("created_at", { ascending: false })
+    .limit(10)
+    .returns<{ id: number; created_at: string; input_text: string | null; input_image_url: string | null }[]>();
 
   return (
     <main className="flex flex-col gap-6">
@@ -54,6 +63,31 @@ export default async function RunPage({ params }: PageProps<"/runs/[id]">) {
         <h2 className="text-2xl font-bold">Run #{run.id}</h2>
         <p className="text-sm text-muted">{when(run.created_at)}</p>
       </div>
+
+      <section className="panel flex flex-col gap-3 p-5">
+        <div className="flex flex-col gap-1">
+          <span className="label">Try a change</span>
+          <p className="text-sm text-muted">
+            Edited a step since this run? Run the chain again on this exact input and see both results side by side.
+          </p>
+        </div>
+        <RerunForm runId={run.id} />
+        {(others ?? []).length > 0 && (
+          <details>
+            <summary className="cursor-pointer text-sm font-bold text-accent">Or compare with an earlier run…</summary>
+            <ul className="mt-2 flex flex-col gap-1">
+              {(others ?? []).map((o) => (
+                <li key={o.id}>
+                  <Link href={`/compare?a=${o.id}&b=${run.id}`} className="text-sm hover:text-accent">
+                    Run #{o.id} · {when(o.created_at)}
+                    <span className="text-muted"> · {(o.input_text ?? (o.input_image_url ? "image input" : "")).slice(0, 60)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
 
       {run.status === "failed" && (
         <p className="rounded-lg border border-danger/40 px-4 py-3 text-sm text-danger">

@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/supabase-server";
 import { ChainForm, RunForm, StepForm } from "@/components/Forms";
 import RunCard, { type RunSummary } from "@/components/RunCard";
 import { isImageStep, type Model, type Step } from "@/lib/chains";
-import { deleteChain, deleteStep, moveStep } from "../../actions";
+import { deleteChain, deleteStep, duplicateChain, moveStep } from "../../actions";
 
 // Running a chain happens in a Server Action on this page; several model calls in a row need time.
 export const maxDuration = 300;
@@ -45,7 +45,15 @@ export default async function ChainPage({ params }: PageProps<"/chains/[id]">) {
     <main className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
         <Link href="/" className="text-sm text-muted hover:text-fg">← All chains</Link>
-        <h2 className="text-2xl font-bold">{chain.name}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-bold">{chain.name}</h2>
+          <form action={duplicateChain}>
+            <input type="hidden" name="id" value={chainId} />
+            <button className="btn" title="Copy this chain and its steps to try a variant without changing this one">
+              ⧉ Duplicate to try a variant
+            </button>
+          </form>
+        </div>
         <p className="font-mono text-xs text-muted">{chain.slug}</p>
       </div>
 
